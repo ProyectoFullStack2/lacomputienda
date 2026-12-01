@@ -62,50 +62,87 @@
 
     </div>
 
+    <script src="js/api.js"></script>
     <script src="js/productos.js"></script>
+    <script src="js/sesion.js"></script>
     <script src="js/carrito.js"></script>
     <script>
         const id = obtenerIdDesdeURL();
-        const producto = PRODUCTOS.find(p => p.id === id);
+        let producto = null;
 
-        if (!producto) {
-            document.getElementById("detalle").innerHTML =
-                "<p>Producto no encontrado. <a href='productos.html'>Volver al catálogo</a></p>";
-        } else {
+        (async () => {
+            const detalle = document.getElementById("detalle");
+            const volver = "<a href='productos.html'>Volver al catálogo</a>";
+
+            if (Number.isNaN(id)) {
+                detalle.innerHTML = `<p>Producto no encontrado. ${volver}</p>`;
+                return;
+            }
+
+            detalle.innerHTML = "<p>Cargando producto...</p>";
+
+            try {
+                // GET /api/v1/productos/{id}
+                producto = await obtenerProductoPorId(id);
+            } catch (err) {
+                console.error(err);
+                detalle.innerHTML = err.status === 404
+                    ? `<p>Producto no encontrado. ${volver}</p>`
+                    : `<p style="color:#dc2626;">${escaparHTML(err.message)}</p>`;
+                return;
+            }
+
             document.getElementById("nombre-miga").textContent = producto.nombre;
 
-            document.getElementById("detalle").innerHTML = `
-                <img src="${producto.imagen}" alt="${producto.nombre}">
+            const hayStock = producto.stock > 0;
+            detalle.innerHTML = `
+                <img src="${escaparHTML(producto.imagen || IMG_PLACEHOLDER)}" alt="${escaparHTML(producto.nombre)}"
+                     onerror="this.onerror=null;this.src=IMG_PLACEHOLDER;">
                 <div class="detalle-info">
-                    <h1>${producto.nombre}</h1>
-                    <p style="color:#64748b;font-size:0.9rem;">Categoría: ${producto.categoria}</p>
-                    <p class="precio">$${producto.precio.toLocaleString('es-CL')}</p>
-                    <p class="descripcion">${producto.descripcion}</p>
-                    <p style="font-size:0.9rem;color:#16a34a;">✅ Stock disponible: ${producto.stock} unidades</p>
-
-                    <label for="cantidad">Cantidad</label>
-                    <input type="number" id="cantidad" value="1" min="1" max="${producto.stock}">
+                    <h1>${escaparHTML(producto.nombre)}</h1>
+                    <p style="color:#64748b;font-size:0.9rem;">Categoría: ${escaparHTML(producto.categoria || "General")}</p>
+                    <p class="precio">$${Number(producto.precio).toLocaleString('es-CL')}</p>
+                    <p class="descripcion">${escaparHTML(producto.descripcion || "")}</p>
+                    ${hayStock
+                        ? `<p style="font-size:0.9rem;color:#16a34a;">✅ Stock disponible: ${producto.stock} unidades</p>
+                           <label for="cantidad">Cantidad</label>
+                           <input type="number" id="cantidad" value="1" min="1" max="${producto.stock}">`
+                        : `<p style="font-size:0.9rem;color:#dc2626;">❌ Producto sin stock</p>`}
 
                     <button class="btn-accion btn-acento" style="width:100%;padding:1rem;font-size:1rem;"
-                            onclick="agregarDesdeDetalle()">
+                            onclick="agregarDesdeDetalle()" ${hayStock ? "" : "disabled"}>
                         🛒 Añadir al carrito
                     </button>
                 </div>
             `;
 
             // Productos relacionados (misma categoría, distinto id)
-            const relacionados = PRODUCTOS.filter(p => p.categoria === producto.categoria && p.id !== producto.id).slice(0, 4);
-            if (relacionados.length > 0) {
-                renderizarProductos("grilla-relacionados", relacionados);
-            } else {
-                document.getElementById("grilla-relacionados").innerHTML =
-                    "<p>No hay productos relacionados.</p>";
+            try {
+                const todos = await cargarProductos();   // GET /api/v1/productos
+                const relacionados = todos
+                    .filter(p => p.categoria === producto.categoria && p.id !== producto.id)
+                    .slice(0, 4);
+
+                if (relacionados.length > 0) {
+                    renderizarProductos("grilla-relacionados", relacionados);
+                } else {
+                    mostrarMensajeEn("grilla-relacionados", "No hay productos relacionados.");
+                }
+            } catch (err) {
+                console.error(err);
+                mostrarMensajeEn("grilla-relacionados", err.message, true);
             }
-        }
+        })();
 
         function agregarDesdeDetalle() {
+            if (!producto) return;
             const cantidad = parseInt(document.getElementById("cantidad").value) || 1;
-            agregarAlCarrito(id, cantidad);
+
+            if (cantidad < 1 || cantidad > producto.stock) {
+                alert(`Ingresa una cantidad entre 1 y ${producto.stock}.`);
+                return;
+            }
+            agregarAlCarrito(producto, cantidad);
         }
     </script>
 </body>

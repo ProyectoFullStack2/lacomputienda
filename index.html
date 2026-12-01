@@ -40,6 +40,7 @@
                 </p>
                 <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=80"
                      alt="Computadores"
+                     onerror="this.style.display='none'"
                      style="width:100%;max-width:900px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);">
             </section>
 
@@ -68,11 +69,22 @@
 
     </div>
 
+    <script src="js/api.js"></script>
     <script src="js/productos.js"></script>
+    <script src="js/sesion.js"></script>
     <script src="js/carrito.js"></script>
     <script>
-        
-        renderizarProductos("grilla-destacados", PRODUCTOS.slice(0, 4));
+        (async () => {
+            mostrarMensajeEn("grilla-destacados", "Cargando productos...");
+            try {
+                // GET /api/v1/productos -> los 4 primeros como destacados
+                const productos = await cargarProductos();
+                renderizarProductos("grilla-destacados", productos.slice(0, 4));
+            } catch (err) {
+                console.error(err);
+                mostrarMensajeEn("grilla-destacados", err.message, true);
+            }
+        })();
     </script>
 </body>
 </html>

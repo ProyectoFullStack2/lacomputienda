@@ -38,6 +38,7 @@
             <h2>Mi Carrito de Compras</h2>
 
             <!-- Tabla del carrito -->
+            <div class="tabla-carrito-contenedor">
             <table class="carrito-tabla">
                 <thead>
                     <tr>
@@ -52,6 +53,10 @@
                 <tbody id="lista-carrito">
                 </tbody>
             </table>
+            </div>
+
+            <!-- Detalle del cupón aplicado (lo llena carrito.js) -->
+            <div id="resumen-cupon" class="resumen-cupon"></div>
 
             <!-- Total -->
             <div class="carrito-total">
@@ -92,7 +97,9 @@
     </div>
 
     <!-- SCRIPTS  -->
+    <script src="js/api.js"></script>
     <script src="js/productos.js"></script>
+    <script src="js/sesion.js"></script>
     <script src="js/carrito.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {

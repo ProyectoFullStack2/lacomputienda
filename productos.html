@@ -43,11 +43,6 @@
                         onchange="filtrar()"
                         style="width:100%;padding:0.6rem;border:1px solid var(--color-borde);border-radius:5px;">
                     <option value="">Todas las categorías</option>
-                    <option value="Notebooks">Notebooks</option>
-                    <option value="PC Gamer">PC Gamer</option>
-                    <option value="Monitores">Monitores</option>
-                    <option value="Periféricos">Periféricos</option>
-                    <option value="Componentes">Componentes</option>
                 </select>
             </div>
 
@@ -70,16 +65,43 @@
 
     </div>
 
+    <script src="js/api.js"></script>
     <script src="js/productos.js"></script>
+    <script src="js/sesion.js"></script>
     <script src="js/carrito.js"></script>
     <script>
-        renderizarProductos("grilla-productos");
+        // Arma el filtro con las categorías que existen en los productos del backend
+        function poblarFiltroCategorias() {
+            const select = document.getElementById("filtroCategoria");
+            const categorias = [...new Set(PRODUCTOS.map(p => p.categoria).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b, "es"));
+
+            categorias.forEach(cat => {
+                const opcion = document.createElement("option");
+                opcion.value = cat;
+                opcion.textContent = cat;
+                select.appendChild(opcion);
+            });
+        }
 
         function filtrar() {
             const cat = document.getElementById("filtroCategoria").value;
             const lista = cat ? PRODUCTOS.filter(p => p.categoria === cat) : PRODUCTOS;
             renderizarProductos("grilla-productos", lista);
         }
+
+        (async () => {
+            mostrarMensajeEn("grilla-productos", "Cargando productos...");
+            try {
+                // GET /api/v1/productos
+                await cargarProductos();
+                poblarFiltroCategorias();
+                renderizarProductos("grilla-productos");
+            } catch (err) {
+                console.error(err);
+                mostrarMensajeEn("grilla-productos", err.message, true);
+            }
+        })();
     </script>
 </body>
 </html>

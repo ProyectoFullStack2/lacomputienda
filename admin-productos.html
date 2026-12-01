@@ -39,6 +39,7 @@
                     <a href="admin-usuarios.html">👥 Usuarios</a>
                     <a href="admin-nuevo-usuario.html">➕ Nuevo Usuario</a>
                     <a href="index.html">🚪 Salir a Tienda</a>
+                    <a href="#" onclick="cerrarSesionAdmin(); return false;">🔒 Cerrar sesión</a>
                 </nav>
             </aside>
 
@@ -65,66 +66,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td><strong>PROD-001</strong></td>
-                                <td>Procesador AMD Ryzen 7 7800X3D</td>
-                                <td>Procesadores</td>
-                                <td>$420.000</td>
-                                <td>14</td>
-                                <td><span class="badge-alerta badge-normal">Normal</span></td>
-                                <td>
-                                    <button type="button" class="btn-tabla btn-editar">Editar</button>
-                                    <button type="button" class="btn-tabla btn-eliminar">Eliminar</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>PROD-002</strong></td>
-                                <td>Tarjeta Gráfica RTX 4070 Super</td>
-                                <td>Tarjetas de Video</td>
-                                <td>$680.000</td>
-                                <td>2</td>
-                                <td><span class="badge-alerta badge-critico">Crítico (≤5)</span></td>
-                                <td>
-                                    <button type="button" class="btn-tabla btn-editar">Editar</button>
-                                    <button type="button" class="btn-tabla btn-eliminar">Eliminar</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>PROD-003</strong></td>
-                                <td>Memoria RAM Corsair 32GB (2x16) DDR5</td>
-                                <td>Memorias RAM</td>
-                                <td>$115.000</td>
-                                <td>25</td>
-                                <td><span class="badge-alerta badge-normal">Normal</span></td>
-                                <td>
-                                    <button type="button" class="btn-tabla btn-editar">Editar</button>
-                                    <button type="button" class="btn-tabla btn-eliminar">Eliminar</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>PROD-004</strong></td>
-                                <td>SSD Kingston NV2 1TB NVMe M.2</td>
-                                <td>Almacenamiento</td>
-                                <td>$62.000</td>
-                                <td>1</td>
-                                <td><span class="badge-alerta badge-critico">Crítico (≤3)</span></td>
-                                <td>
-                                    <button type="button" class="btn-tabla btn-editar">Editar</button>
-                                    <button type="button" class="btn-tabla btn-eliminar">Eliminar</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>PROD-005</strong></td>
-                                <td>Licencia Guía Cómputo Básico</td>
-                                <td>Periféricos</td>
-                                <td>$0</td>
-                                <td>99</td>
-                                <td><span class="badge-alerta badge-normal">FREE</span></td>
-                                <td>
-                                    <button type="button" class="btn-tabla btn-editar">Editar</button>
-                                    <button type="button" class="btn-tabla btn-eliminar">Eliminar</button>
-                                </td>
-                            </tr>
+                            <tr><td colspan="7" style="text-align:center;">Cargando productos desde el servidor...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -144,9 +86,11 @@
 
     </div>
 
-    <!-- SDK de Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase-client.js"></script>
+    <!-- Conexión con el backend -->
+    <script src="js/sesion.js"></script>
+    <!-- Protege la página: solo accede un administrador con sesión iniciada -->
+    <script>protegerRutaAdministrador();</script>
+    <script src="js/api.js"></script>
 
     <!-- SCRIPTS -->
     <script src="js/productos.js"></script>

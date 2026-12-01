@@ -21,13 +21,13 @@
                 <a href="blogs.html">Blogs</a>
                 <a href="contacto.html">Contacto</a>
             </nav>
-            <div class="info-carrito">
-                🛒 Carrito (0)
-            </div>
+            <a href="carrito.html" class="info-carrito">
+                🛒 Carrito (<span id="contador-carrito">0</span>)
+            </a>
         </header>
 
         <div class="barra-sesion">
-            <a href="iniciar-sesion.html" class="activo">Iniciar sesión</a> | 
+            <a href="Inicio-sesion.html" class="activo">Iniciar sesión</a> | 
             <a href="registro.html">Registrar usuario</a>
         </div>
 
@@ -40,6 +40,8 @@
 
                 <label for="password">CONTRASEÑA</label>
                 <input type="password" id="password" name="password" placeholder="Entre 4 a 10 caracteres" required>
+
+                <div id="mensajeFormulario" class="mensaje-formulario" role="alert" aria-live="polite"></div>
 
                 <button type="submit" class="boton-registrar">INGRESAR</button>
             </form>
@@ -61,6 +63,9 @@
     </div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-client.js"></script>
+    <script src="js/sesion.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/carrito.js"></script>
     <script src="js/inicio-sesion.js"></script>
 </body>
 </html>

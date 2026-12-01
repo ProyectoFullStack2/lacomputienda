@@ -39,6 +39,7 @@
                     <a href="admin-usuarios.html">👥 Usuarios</a>
                     <a href="admin-nuevo-usuario.html">➕ Nuevo Usuario</a>
                     <a href="index.html">🚪 Salir a Tienda</a>
+                    <a href="#" onclick="cerrarSesionAdmin(); return false;">🔒 Cerrar sesión</a>
                 </nav>
             </aside>
 
@@ -49,11 +50,11 @@
                 <div class="tarjetas-resumen">
                     <div class="tarjeta-stat">
                         <h3>Total Productos</h3>
-                        <p>12</p>
+                        <p id="statTotalProductos">…</p>
                     </div>
                     <div class="tarjeta-stat">
                         <h3>Stock Crítico</h3>
-                        <p style="color:#ef4444;">2</p>
+                        <p id="statStockCritico" style="color:#ef4444;">…</p>
                     </div>
                     <div class="tarjeta-stat">
                         <h3>Usuarios Registrados</h3>
@@ -89,5 +90,26 @@
         </footer>
 
     </div>
+
+    <!-- Conexión con el backend -->
+    <script src="js/sesion.js"></script>
+    <!-- Protege la página: solo accede un administrador con sesión iniciada -->
+    <script>protegerRutaAdministrador();</script>
+    <script src="js/api.js"></script>
+    <script>
+        // Indicadores de productos calculados con los datos reales del backend
+        (async () => {
+            try {
+                const productos = await obtenerProductos();
+                document.getElementById("statTotalProductos").textContent = productos.length;
+                document.getElementById("statStockCritico").textContent =
+                    productos.filter(p => p.stockCritico != null && p.stock <= p.stockCritico).length;
+            } catch (err) {
+                console.error(err);
+                document.getElementById("statTotalProductos").textContent = "—";
+                document.getElementById("statStockCritico").textContent = "—";
+            }
+        })();
+    </script>
 </body>
 </html>
