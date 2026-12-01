@@ -1,31 +1,19 @@
-const CLAVE_ADMIN = "adminLogueado";
+// ARCHIVO: js/auth.js
+// OBJETIVO: Inicio de sesión del panel de administración (login.html).
+// La sesión se maneja en js/sesion.js, que debe cargarse ANTES que este archivo.
 
-function obtenerAdminLogueado() {
-    try {
-        const guardado = localStorage.getItem(CLAVE_ADMIN);
-        if (!guardado) return null;
-        const usuario = JSON.parse(guardado);
-        return usuario && usuario.rol === "Administrador" ? usuario : null;
-    } catch (err) {
-        return null;
-    }
+// --------------------------------------------------------------------------
+// Cuenta de administrador de demostración.
+// ATENCIÓN: se valida en el navegador y sus credenciales son visibles para cualquiera
+// que abra este archivo, por lo tanto NO es segura. Cuando exista un administrador real
+// en la base de datos, cambia PERMITIR_ADMIN_DEMO a false para desactivarla.
+// --------------------------------------------------------------------------
+const PERMITIR_ADMIN_DEMO = true;
+const ADMIN_DEMO = { correo: "admin@gmail.com", clave: "ADMIN12D" };
+
+function esAdminDemo(correo, clave) {
+    return PERMITIR_ADMIN_DEMO && correo === ADMIN_DEMO.correo && clave === ADMIN_DEMO.clave;
 }
-
-function protegerRutaAdministrador() {
-    const admin = obtenerAdminLogueado();
-    if (!admin) {
-        alert("Acceso restringido: debes iniciar sesión como Administrador.");
-        window.location.href = "login.html";
-        return null;
-    }
-    return admin;
-}
-
-function cerrarSesionAdmin() {
-    localStorage.removeItem(CLAVE_ADMIN);
-    window.location.href = "login.html";
-}
-
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("formLogin");
@@ -53,12 +41,8 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (correo === "admin@gmail.com" && clave === "ADMIN12D") {
-            localStorage.setItem(CLAVE_ADMIN, JSON.stringify({
-                nombre: "Administrador",
-                correo: correo,
-                rol: "Administrador"
-            }));
+        if (esAdminDemo(correo, clave)) {
+            guardarSesionAdmin({ nombre: "Administrador", correo: correo, rol: "Administrador" });
             window.location.href = "admin-home.html";
             return;
         }
@@ -85,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            localStorage.setItem(CLAVE_ADMIN, JSON.stringify(data));
+            guardarSesionAdmin(data);
             window.location.href = "admin-home.html";
         } catch (err) {
             console.error("Error de autenticación:", err);

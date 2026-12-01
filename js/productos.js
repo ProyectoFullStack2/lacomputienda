@@ -1,78 +1,22 @@
-// ===== Arreglo de productos estáticos (para catálogo de tienda/cliente) =====
-const PRODUCTOS = [
-    {
-        id: 1,
-        nombre: "Notebook HP Pavilion 15",
-        precio: 649990,
-        imagen: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80",
-        descripcion: "Intel Core i5, 8GB RAM, 512GB SSD, pantalla 15.6\" Full HD.",
-        categoria: "Notebooks",
-        stock: 12
-    },
-    {
-        id: 2,
-        nombre: "PC Gamer Armada Ryzen 5",
-        precio: 899990,
-        imagen: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=600&q=80",
-        descripcion: "Ryzen 5 5600, RTX 3060, 16GB RAM, SSD 1TB, gabinete RGB.",
-        categoria: "PC Gamer",
-        stock: 7
-    },
-    {
-        id: 3,
-        nombre: "Monitor LG 24\" IPS",
-        precio: 149990,
-        imagen: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80",
-        descripcion: "Full HD 75Hz, panel IPS, HDMI y VGA, ideal para oficina.",
-        categoria: "Monitores",
-        stock: 25
-    },
-    {
-        id: 4,
-        nombre: "Teclado Mecánico Redragon",
-        precio: 49990,
-        imagen: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80",
-        descripcion: "Switches rojos, retroiluminación RGB, layout español.",
-        categoria: "Periféricos",
-        stock: 40
-    },
-    {
-        id: 5,
-        nombre: "Mouse Logitech G502 Hero",
-        precio: 39990,
-        imagen: "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=600&q=80",
-        descripcion: "Sensor 25K DPI, 11 botones programables, RGB.",
-        categoria: "Periféricos",
-        stock: 30
-    },
-    {
-        id: 6,
-        nombre: "SSD NVMe Kingston 1TB",
-        precio: 89990,
-        imagen: "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80",
-        descripcion: "Lectura hasta 3500 MB/s, formato M.2 2280 PCIe Gen3.",
-        categoria: "Componentes",
-        stock: 50
-    },
-    {
-        id: 7,
-        nombre: "Notebook Lenovo IdeaPad 3",
-        precio: 449990,
-        imagen: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80",
-        descripcion: "Ryzen 5, 8GB RAM, 256GB SSD, pantalla 15.6\" HD.",
-        categoria: "Notebooks",
-        stock: 15
-    },
-    {
-        id: 8,
-        nombre: "Audífonos HyperX Cloud II",
-        precio: 79990,
-        imagen: "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=80",
-        descripcion: "Sonido envolvente 7.1, micrófono con cancelación de ruido.",
-        categoria: "Periféricos",
-        stock: 18
-    }
-];
+// ARCHIVO: js/productos.js
+// OBJETIVO: Catálogo público y tabla administrativa de productos, conectados al backend.
+// Requiere cargar antes js/api.js
+
+// Productos cargados desde el backend (se llena con cargarProductos)
+let PRODUCTOS = [];
+
+// Consulta GET /api/v1/productos y guarda el resultado en PRODUCTOS
+async function cargarProductos() {
+    PRODUCTOS = await obtenerProductos();
+    return PRODUCTOS;
+}
+
+// Muestra un mensaje (cargando / error / vacío) dentro de un contenedor
+function mostrarMensajeEn(contenedorId, texto, esError = false) {
+    const contenedor = document.getElementById(contenedorId);
+    if (!contenedor) return;
+    contenedor.innerHTML = `<p style="${esError ? "color:#dc2626;" : ""}">${escaparHTML(texto)}</p>`;
+}
 
 // Renderiza productos en un contenedor (Tienda pública)
 function renderizarProductos(contenedorId, lista = PRODUCTOS) {
@@ -90,11 +34,12 @@ function renderizarProductos(contenedorId, lista = PRODUCTOS) {
         const art = document.createElement("article");
         art.className = "item-producto";
         art.innerHTML = `
-            <img src="${p.imagen || 'https://via.placeholder.com/300'}" alt="${p.nombre}" class="foto-producto">
-            <h3>${p.nombre}</h3>
-            <p>${p.descripcion || ''}</p>
-            <p class="precio">$${p.precio ? p.precio.toLocaleString('es-CL') : 0}</p>
-            <a href="detalle-producto.html?id=${p.id}" class="btn-accion">Ver detalle</a>
+            <img src="${escaparHTML(p.imagen || IMG_PLACEHOLDER)}" alt="${escaparHTML(p.nombre)}" class="foto-producto"
+                 onerror="this.onerror=null;this.src=IMG_PLACEHOLDER;">
+            <h3>${escaparHTML(p.nombre)}</h3>
+            <p>${escaparHTML(p.descripcion || "")}</p>
+            <p class="precio">$${Number(p.precio || 0).toLocaleString("es-CL")}</p>
+            <a href="detalle-producto.html?id=${encodeURIComponent(p.id)}" class="btn-accion">Ver detalle</a>
         `;
         contenedor.appendChild(art);
     });
@@ -107,41 +52,32 @@ function obtenerIdDesdeURL() {
 }
 
 /* ==========================================================================
-   RENDERIZADO Y ACCIONES: TABLA ADMINISTRATIVA DE PRODUCTOS (SUPABASE)
+   RENDERIZADO Y ACCIONES: TABLA ADMINISTRATIVA DE PRODUCTOS (BACKEND)
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", async () => {
     const tablaCuerpo = document.querySelector(".tabla-datos tbody");
     if (!tablaCuerpo) return;
 
-    // Función para consultar productos a Supabase y pintarlos
-    async function cargarProductosDesdeBD() {
-        tablaCuerpo.innerHTML = `<tr><td colspan="7" style="text-align:center;">Cargando productos desde la base de datos...</td></tr>`;
+    // Función para consultar los productos al backend y pintarlos
+    async function cargarProductosEnTabla() {
+        tablaCuerpo.innerHTML = `<tr><td colspan="7" style="text-align:center;">Cargando productos desde el servidor...</td></tr>`;
 
         try {
-            // Consulta SQL SELECT * FROM productos ORDER BY id DESC
-            const { data: productos, error } = await window.db
-                .from("productos")
-                .select("*")
-                .order("id", { ascending: false });
-
-            if (error) {
-                console.error("Error al obtener productos:", error);
-                tablaCuerpo.innerHTML = `<tr><td colspan="7" style="text-align:center; color:red;">Error al cargar productos: ${error.message}</td></tr>`;
-                return;
-            }
+            // GET /api/v1/productos (los más nuevos primero)
+            const productos = (await obtenerProductos()).sort((a, b) => b.id - a.id);
 
             tablaCuerpo.innerHTML = "";
 
-            if (!productos || productos.length === 0) {
-                tablaCuerpo.innerHTML = `<tr><td colspan="7" style="text-align:center;">No hay productos registrados en la base de datos.</td></tr>`;
+            if (productos.length === 0) {
+                tablaCuerpo.innerHTML = `<tr><td colspan="7" style="text-align:center;">No hay productos registrados.</td></tr>`;
                 return;
             }
 
             productos.forEach((item) => {
                 const fila = document.createElement("tr");
 
-                const stockCritico = item.stock_critico !== null ? item.stock_critico : item.stockCritico;
-                const esCritico = stockCritico !== null && item.stock <= stockCritico;
+                const stockCritico = item.stockCritico;
+                const esCritico = stockCritico != null && item.stock <= stockCritico;
                 let badgeEstado = '<span class="badge-alerta badge-normal">Normal</span>';
 
                 if (item.precio === 0) {
@@ -151,14 +87,15 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
 
                 fila.innerHTML = `
-                    <td><strong>${item.codigo}</strong></td>
-                    <td>${item.nombre}</td>
-                    <td>${item.categoria || "General"}</td>
-                    <td>$${item.precio ? Number(item.precio).toLocaleString("es-CL") : 0}</td>
+                    <td><strong>${escaparHTML(item.codigo)}</strong></td>
+                    <td>${escaparHTML(item.nombre)}</td>
+                    <td>${escaparHTML(item.categoria || "General")}</td>
+                    <td>$${Number(item.precio || 0).toLocaleString("es-CL")}</td>
                     <td>${item.stock}</td>
                     <td>${badgeEstado}</td>
                     <td>
-                        <button type="button" class="btn-tabla btn-eliminar" data-codigo="${item.codigo}">Eliminar</button>
+                        <button type="button" class="btn-tabla btn-editar" data-id="${item.id}">Editar</button>
+                        <button type="button" class="btn-tabla btn-eliminar" data-id="${item.id}" data-codigo="${escaparHTML(item.codigo)}">Eliminar</button>
                     </td>
                 `;
 
@@ -166,40 +103,42 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
 
         } catch (err) {
-            console.error("Error al conectar:", err);
-            tablaCuerpo.innerHTML = `<tr><td colspan="7" style="text-align:center; color:red;">Ocurrió un error al conectar con el servidor.</td></tr>`;
+            console.error("Error al cargar productos:", err);
+            tablaCuerpo.innerHTML = `<tr><td colspan="7" style="text-align:center; color:red;">${escaparHTML(err.message)}</td></tr>`;
         }
     }
 
     // Cargar los productos al iniciar la página
-    await cargarProductosDesdeBD();
+    await cargarProductosEnTabla();
 
-    // Delegación de eventos para eliminar directo en Supabase
+    // Delegación de eventos: editar y eliminar directamente contra el backend
     tablaCuerpo.addEventListener("click", async (e) => {
-        if (e.target.classList.contains("btn-eliminar")) {
-            const codigoAEliminar = e.target.getAttribute("data-codigo");
+        const boton = e.target.closest("button[data-id]");
+        if (!boton) return;
 
-            if (codigoAEliminar && confirm(`¿Estás seguro de que deseas eliminar el producto ${codigoAEliminar}?`)) {
+        const id = boton.getAttribute("data-id");
+
+        // Editar: el formulario de producto carga los datos y hace PUT
+        if (boton.classList.contains("btn-editar")) {
+            window.location.href = `admin-nuevo-producto.html?id=${encodeURIComponent(id)}`;
+            return;
+        }
+
+        // Eliminar: DELETE /api/v1/productos/{id}
+        if (boton.classList.contains("btn-eliminar")) {
+            const codigo = boton.getAttribute("data-codigo");
+
+            if (confirm(`¿Estás seguro de que deseas eliminar el producto ${codigo}?`)) {
                 try {
-                    // Consulta SQL DELETE FROM productos WHERE codigo = codigoAEliminar
-                    const { error } = await window.db
-                        .from("productos")
-                        .delete()
-                        .eq("codigo", codigoAEliminar);
-
-                    if (error) {
-                        alert("No se pudo eliminar de la base de datos: " + error.message);
+                    await eliminarProducto(id);
+                } catch (err) {
+                    // 404 = ya no existía: igual se refresca la tabla
+                    if (err.status !== 404) {
+                        alert("No se pudo eliminar el producto: " + err.message);
                         return;
                     }
-
-                    // Quitar fila del DOM
-                    const fila = e.target.closest("tr");
-                    if (fila) fila.remove();
-
-                } catch (err) {
-                    console.error("Error al eliminar:", err);
-                    alert("Ocurrió un error al intentar eliminar el registro.");
                 }
+                await cargarProductosEnTabla();
             }
         }
     });
