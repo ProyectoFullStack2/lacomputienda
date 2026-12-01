@@ -10,9 +10,10 @@ e implementación de una base de datos.
 
 ## Características Principales
 - **Navegación fluida:** Menú superior unificado en todas las vistas
-- **Catálogo dinámico:** Renderizado de productos usando arreglos en JavaScript
-- **Autenticación real:** Inicio de sesión y registro de usuarios conectados a la base de datos con contraseñas encriptadas.
-- **Carrito de compras:** Persistencia de datos usando `localStorage` (los productos no se borran al cerrar el navegador)
+- **Catálogo dinámico:** Productos consumidos desde la API REST del backend (Spring Boot), con CRUD completo en el panel de administración
+- **Autenticación:** Inicio de sesión y registro de usuarios conectados a Supabase, con sesión en el navegador (nombre visible en la barra superior y cierre de sesión). Las páginas del panel de administración exigen sesión de administrador.
+  - ⚠️ Pendiente: las contraseñas aún no se almacenan con hash y la validación se hace en el navegador; la seguridad real requiere hacerlo en el servidor (ver `CAMBIOS.md`).
+- **Carrito de compras:** Persistencia de datos usando `localStorage` (los productos no se borran al cerrar el navegador), cupones de descuento que afectan el total y control de stock
 - **Validaciones JS:** Reglas de negocio en formularios (RUT con módulo 11, correos permitidos, contraseñas)
 - **Diseño responsivo**
 - **Panel de administrador:** Vistas para la gestión del sistema
@@ -30,13 +31,11 @@ lacomputienda/
 ├── css/                  # styles.css
 ├── img/                  # imágenes y recursos gráficos
 ├── js/                   # lógica de javascript, validaciones y conexión a bd
-│
-├── admin/                # panel de administración
-│   ├── admin-home.html
-│   ├── admin-productos.html
-│   ├── admin-usuarios.html
-│   ├── admin-nuevo-producto.html
-│   └── admin-nuevo-usuario.html
+│   ├── api.js            # conexión con el backend (URL base y funciones CRUD de productos)
+│   ├── sesion.js         # sesión de cliente y administrador, protección de páginas y barra superior
+│   ├── auth.js           # login del administrador
+│   ├── productos.js      # catálogo público y tabla de productos del panel
+│   └── carrito.js        # carrito, cupones y pago simulado
 │
 ├── index.html            # página de inicio (home)
 ├── productos.html        # catálogo de productos
@@ -45,6 +44,22 @@ lacomputienda/
 ├── contacto.html         # formulario de contacto
 ├── nosotros.html         # información de la empresa
 ├── blogs.html            # listado de noticias
-├── registro.html         # registro de nuevos usuarios 
-├── Inicio-sesion.html    # Login de usuarios 
-└── login.html            # Login exclusivo de Administrador
+├── registro.html         # registro de nuevos usuarios
+├── Inicio-sesion.html    # Login de usuarios
+├── login.html            # Login exclusivo de Administrador
+│
+├── admin-home.html            # panel de administración (estas 5 páginas están en la raíz)
+├── admin-productos.html
+├── admin-nuevo-producto.html  # crea y edita productos (admin-nuevo-producto.html?id=N)
+├── admin-usuarios.html
+├── admin-nuevo-usuario.html
+│
+└── CAMBIOS.md            # detalle de las correcciones realizadas y tareas pendientes
+```
+
+## Conexión con el backend
+1. Levantar el backend (Spring Boot) en `http://localhost:8080`.
+2. Abrir el frontend con Live Server (o cualquier servidor estático).
+3. Si el backend usa otro puerto o dominio, cambiar `API_BASE_URL` en `js/api.js`.
+
+Endpoints consumidos: `GET/POST /api/v1/productos` y `GET/PUT/DELETE /api/v1/productos/{id}`.
