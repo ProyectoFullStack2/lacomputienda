@@ -1,4 +1,9 @@
 ## lacomputienda 
+
+<p align="center">
+  <img src="./img/cierraelgithub.jpg" alt="Aprende a cerrar el GitHub y el Proyecto Elizabeth" width="800">
+</p>
+
 Tienda online básica de venta de computadores, notebooks y accesorios.
 - Proyecto desarrollado para la asignatura Desarrollo Fullstack II 003D - Evaluación Parcial 2.
 - Integrantes: Jonathan Canales - Michael Escobar - Elizabeth Cabrera
@@ -63,3 +68,4 @@ lacomputienda/
 3. Si el backend usa otro puerto o dominio, cambiar `API_BASE_URL` en `js/api.js`.
 
 Endpoints consumidos: `GET/POST /api/v1/productos` y `GET/PUT/DELETE /api/v1/productos/{id}`.
+
