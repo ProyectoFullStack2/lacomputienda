@@ -66,6 +66,20 @@ lacomputienda/
 1. Levantar el backend (Spring Boot) en `http://localhost:8080`.
 2. Abrir el frontend con Live Server (o cualquier servidor estático).
 3. Si el backend usa otro puerto o dominio, cambiar `API_BASE_URL` en `js/api.js`.
-
 Endpoints consumidos: `GET/POST /api/v1/productos` y `GET/PUT/DELETE /api/v1/productos/{id}`.
+
+
+<img width="1422" height="743" alt="image" src="https://github.com/user-attachments/assets/e10cae50-f148-4d52-99ed-c6ac3475f0b4" />
+
+<img width="1422" height="936" alt="image" src="https://github.com/user-attachments/assets/6f26b8af-559a-4434-973e-68d0b5bc8ba5" />
+
+<img width="1421" height="455" alt="image" src="https://github.com/user-attachments/assets/2a611871-ae62-4f70-9d5f-ac7b84737feb" />
+
+<img width="1423" height="662" alt="image" src="https://github.com/user-attachments/assets/6c817999-c9e3-47de-b017-16983e1f4e18" />
+
+<img width="1425" height="835" alt="image" src="https://github.com/user-attachments/assets/c438b60b-c5c4-4f94-b664-1e88d5df55c8" />
+
+
+
+
 
