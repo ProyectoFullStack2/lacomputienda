@@ -1,33 +1,64 @@
 ## lacomputienda 
-
-<p align="center">
-  <img src="./img/cierraelgithub.jpg" alt="Aprende a cerrar el GitHub y el Proyecto Elizabeth" width="800">
-</p>
-
 Tienda online básica de venta de computadores, notebooks y accesorios.
-- Proyecto desarrollado para la asignatura Desarrollo Fullstack II 003D - Evaluación Parcial 2.
-- Integrantes: Jonathan Canales - Michael Escobar - Elizabeth Cabrera
+ 
+- Proyecto desarrollado para la asignatura **Desarrollo Fullstack II (003D)**.
+- **Evaluación Parcial 2:** frontend con HTML5, CSS y JavaScript, e implementación de base de datos.
+- **Evaluación Parcial 3:** integración con el backend Spring Boot mediante API REST.
 
-## Descripción Del Proyecto
-El objetivo de este proyecto es desarrollar el frontend de una tienda online utilizando HTML5, CSS y JavaScript.
-El sitio incluye vistas para clientes (catálogo, carrito, blogs, contacto), un panel de administración para la gestión de productos y usuarios
-e implementación de una base de datos.
+**Integrantes:** Jonathan Canales - Michael Escobar - Elizabeth Cabrera
 
-## Características Principales
-- **Navegación fluida:** Menú superior unificado en todas las vistas
-- **Catálogo dinámico:** Productos consumidos desde la API REST del backend (Spring Boot), con CRUD completo en el panel de administración
-- **Autenticación:** Inicio de sesión y registro de usuarios conectados a Supabase, con sesión en el navegador (nombre visible en la barra superior y cierre de sesión). Las páginas del panel de administración exigen sesión de administrador.
-  - ⚠️ Pendiente: las contraseñas aún no se almacenan con hash y la validación se hace en el navegador; la seguridad real requiere hacerlo en el servidor (ver `CAMBIOS.md`).
-- **Carrito de compras:** Persistencia de datos usando `localStorage` (los productos no se borran al cerrar el navegador), cupones de descuento que afectan el total y control de stock
-- **Validaciones JS:** Reglas de negocio en formularios (RUT con módulo 11, correos permitidos, contraseñas)
-- **Diseño responsivo**
-- **Panel de administrador:** Vistas para la gestión del sistema
+**Repositorio del backend:** https://github.com/michael3scobar/computienda-backend.git
 
-## Tecnologías Utilizadas
-- **HTML5:** 
+---
+
+## Descripción
+
+El objetivo del proyecto es desarrollar una tienda online con frontend en HTML5, CSS y JavaScript, conectada a un backend Spring Boot. El sitio incluye vistas para clientes (catálogo, detalle de producto, carrito, blogs, contacto, registro e inicio de sesión) y un panel de administración para la gestión de productos y usuarios.
+En esta entrega, la gestión de productos del panel de administración se comunica con la API REST del backend.
+
+## Estado del proyecto
+
+| Módulo | Origen de los datos | Estado |
+|---|---|---|
+| Panel admin: productos (listar, crear, eliminar) | API REST Spring Boot (`/api/v1/productos`) | Integrado |
+| Registro e inicio de sesión | Supabase | Pendiente migrar al backend (Spring Security + JWT) |
+| Panel admin: usuarios | Supabase | Pendiente migrar al backend |
+| Formulario de contacto | Supabase | Pendiente migrar al backend |
+| Catálogo y detalle de producto | Arreglo estático en `js/productos.js` | Pendiente conectar a la API |
+| Carrito de compras | `localStorage` (pago simulado) | Pendiente: generación de boletas en el backend |
+
+## Características principales
+ 
+- **Navegación fluida:** menú superior unificado en todas las vistas.
+- **Catálogo dinámico:** productos consumidos desde la API REST del backend (Spring Boot), con CRUD completo en el panel de administración.
+- **Autenticación:** inicio de sesión y registro de usuarios conectados a Supabase, con sesión en el navegador (nombre visible en la barra superior y cierre de sesión). Las páginas del panel de administración exigen sesión de administrador.
+  - ⚠️ **Pendiente:** las contraseñas aún no se almacenan con hash y la validación se hace en el navegador. La seguridad real requiere hacerlo en el servidor (ver `CAMBIOS.md`).
+- **Carrito de compras:** persistencia con `localStorage` (los productos no se borran al cerrar el navegador), cupones de descuento que afectan el total y control de stock.
+- **Validaciones JS:** reglas de negocio en formularios (RUT con módulo 11, correos permitidos, contraseñas).
+- **Diseño responsivo.**
+- **Panel de administrador:** vistas para la gestión del sistema.
+
+## Tecnologías
+
+- **HTML5**
 - **CSS3**
-- **JavaScript** 
+- **JavaScript** (fetch para consumir la API REST)
+- **Supabase** (autenticación y registro de usuarios)
 - **Git y GitHub**
+
+## Cómo ejecutarlo
+
+1. Clonar el repositorio y abrir la carpeta en Visual Studio Code.
+2. Instalar la extensión **Live Server**.
+3. Encender el backend (ver en README). Por defecto corre en `http://localhost:8080`.
+4. Si el backend usa otro puerto, cambiar la constante `API_PRODUCTOS` al inicio de `js/productos.js` y `js/admin-producto.js`.
+5. Clic derecho en `index.html` → **Open with Live Server**.
+
+## Conexión con el backend
+1. Levantar el backend (Spring Boot) en `http://localhost:8080`.
+2. Abrir el frontend con Live Server (o cualquier servidor estático)"http://localhost:8080/swagger-ui/index.html".
+3. Si el backend usa otro puerto o dominio, cambiar `API_BASE_URL` en `js/api.js`.
+Endpoints consumidos: `GET/POST /api/v1/productos` y `GET/PUT/DELETE /api/v1/productos/{id}`.
 
 ## Estructura del Repositorio
 ```text
@@ -62,13 +93,12 @@ lacomputienda/
 └── CAMBIOS.md            # detalle de las correcciones realizadas y tareas pendientes
 ```
 
-## Conexión con el backend
-1. Levantar el backend (Spring Boot) en `http://localhost:8080`.
-2. Abrir el frontend con Live Server (o cualquier servidor estático)"http://localhost:8080/swagger-ui/index.html".
-3. Si el backend usa otro puerto o dominio, cambiar `API_BASE_URL` en `js/api.js`.
-Endpoints consumidos: `GET/POST /api/v1/productos` y `GET/PUT/DELETE /api/v1/productos/{id}`.
+## Limitaciones conocidas
 
+- La autenticación y los roles aún se validan en el frontend con Supabase. Se reemplazarán por Spring Security y JWT, y las contraseñas se guardarán encriptadas en el backend.
+- El resto de los módulos del frontend aún no consume la API (ver tabla de estado).
 
+## Capturas de la API (Swagger)
 <img width="1422" height="743" alt="image" src="https://github.com/user-attachments/assets/e10cae50-f148-4d52-99ed-c6ac3475f0b4" />
 
 <img width="1422" height="936" alt="image" src="https://github.com/user-attachments/assets/6f26b8af-559a-4434-973e-68d0b5bc8ba5" />
