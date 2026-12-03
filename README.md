@@ -64,7 +64,7 @@ lacomputienda/
 
 ## Conexión con el backend
 1. Levantar el backend (Spring Boot) en `http://localhost:8080`.
-2. Abrir el frontend con Live Server (o cualquier servidor estático).
+2. Abrir el frontend con Live Server (o cualquier servidor estático)"http://localhost:8080/swagger-ui/index.html".
 3. Si el backend usa otro puerto o dominio, cambiar `API_BASE_URL` en `js/api.js`.
 Endpoints consumidos: `GET/POST /api/v1/productos` y `GET/PUT/DELETE /api/v1/productos/{id}`.
 
